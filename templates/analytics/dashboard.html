@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - SAT Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Analytics y Visualizaciones</h1>
+    <p class="text-gray-600 mt-2">Análisis visual del rendimiento del sistema SAT Tracker</p>
+</div>
+
+<!-- Grid de Gráficos -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    
+    <!-- Gráfico 1: Distribución de Riesgo (Pie Chart) -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Distribución por Nivel de Riesgo</h2>
+        <canvas id="riskDistributionChart"></canvas>
+    </div>
+
+    <!-- Gráfico 2: Puntajes Promedio por Riesgo (Bar Chart) -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Puntajes Promedio por Nivel de Riesgo</h2>
+        <canvas id="avgScoresByRiskChart"></canvas>
+    </div>
+
+    <!-- Gráfico 3: Rendimiento de Tutores (Bar Chart) -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Sesiones por Tutor</h2>
+        <canvas id="tutorPerformanceChart"></canvas>
+    </div>
+
+    <!-- Gráfico 4: Registros Mensuales (Line Chart) -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Estudiantes Registrados por Mes</h2>
+        <canvas id="monthlyRegistrationsChart"></canvas>
+    </div>
+
+    <!-- Gráfico 5: Frecuencia de Sesiones (Line Chart) -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Sesiones de Tutoría por Mes</h2>
+        <canvas id="sessionFrequencyChart"></canvas>
+    </div>
+
+    <!-- Gráfico 6: Tendencias de Puntajes (Line Chart) -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">Tendencias de Puntajes SAT</h2>
+        <canvas id="scoreTrendsChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+// Configuración global de Chart.js
+Chart.defaults.font.family = 'system-ui, -apple-system, sans-serif';
+Chart.defaults.color = '#6B7280';
+
+// Función helper para fetch
+async function fetchChartData(url) {
+    try {
+        const response = await fetch(url);
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching chart data:', error);
+        return null;
+    }
+}
+
+// 1. Gráfico de Distribución de Riesgo (Pie/Doughnut)
+fetchChartData('{% url "core:risk_distribution_data" %}').then(data => {
+    if (data) {
+        new Chart(document.getElementById('riskDistributionChart'), {
+            type: 'doughnut',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    data: data.data,
+                    backgroundColor: data.backgroundColor,
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+
+// 2. Gráfico de Puntajes Promedio por Riesgo (Bar)
+fetchChartData('{% url "core:average_scores_by_risk_data" %}').then(data => {
+    if (data) {
+        new Chart(document.getElementById('avgScoresByRiskChart'), {
+            type: 'bar',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Puntaje Promedio',
+                    data: data.data,
+                    backgroundColor: data.backgroundColor,
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 2400,
+                        ticks: {
+                            stepSize: 400
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+});
+
+// 3. Gráfico de Rendimiento de Tutores (Bar Horizontal)
+fetchChartData('{% url "core:tutor_performance_data" %}').then(data => {
+    if (data && data.tutors.length > 0) {
+        new Chart(document.getElementById('tutorPerformanceChart'), {
+            type: 'bar',
+            data: {
+                labels: data.tutors,
+                datasets: [{
+                    label: 'Sesiones',
+                    data: data.sessions,
+                    backgroundColor: '#3B82F6',
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    x: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+});
+
+// 4. Gráfico de Registros Mensuales (Line)
+fetchChartData('{% url "core:monthly_registrations_data" %}').then(data => {
+    if (data) {
+        new Chart(document.getElementById('monthlyRegistrationsChart'), {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Estudiantes Registrados',
+                    data: data.data,
+                    borderColor: '#10B981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+});
+
+// 5. Gráfico de Frecuencia de Sesiones (Line)
+fetchChartData('{% url "core:session_frequency_data" %}').then(data => {
+    if (data) {
+        new Chart(document.getElementById('sessionFrequencyChart'), {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Sesiones de Tutoría',
+                    data: data.data,
+                    borderColor: '#8B5CF6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+});
+
+// 6. Gráfico de Tendencias de Puntajes (Multi-line)
+fetchChartData('{% url "core:score_trends_data" %}').then(data => {
+    if (data && data.datasets) {
+        new Chart(document.getElementById('scoreTrendsChart'), {
+            type: 'line',
+            data: {
+                labels: data.labels,
+                datasets: data.datasets.map(dataset => ({
+                    ...dataset,
+                    tension: 0.4,
+                    fill: false,
+                    borderWidth: 2
+                }))
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 2400
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+
+<!-- Botón para volver -->
+<div class="mt-8">
+    <a href="{% url 'users:admin_dashboard' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition duration-150">
+        ← Volver al Dashboard
+    </a>
+</div>
+
+{% endblock %}

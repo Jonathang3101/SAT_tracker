@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Orientador - SAT Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Dashboard de Orientador</h1>
+    <p class="text-gray-600 mt-2">Gestión de estudiantes y asignaciones de tutoría</p>
+</div>
+
+<!-- Alertas de Estudiantes en Riesgo -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Estudiantes en Riesgo Alto -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Estudiantes en Riesgo Alto</h2>
+            <span class="bg-red-100 text-red-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                {{ high_risk_students|length }}
+            </span>
+        </div>
+        <div class="space-y-3 max-h-96 overflow-y-auto">
+            {% for student in high_risk_students %}
+            <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg hover:bg-red-100 transition">
+                <div>
+                    <p class="text-sm font-medium text-gray-900">{{ student.get_full_name }}</p>
+                    <p class="text-xs text-gray-500">{{ student.student_id }}</p>
+                </div>
+                <a href="{% url 'students:student_detail' student.pk %}" class="text-red-600 hover:text-red-900 text-sm font-medium">
+                    Ver →
+                </a>
+            </div>
+            {% empty %}
+            <p class="text-sm text-gray-500 text-center py-4">No hay estudiantes en riesgo alto</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Estudiantes en Riesgo Medio -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Estudiantes en Riesgo Medio</h2>
+            <span class="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+                {{ medium_risk_students|length }}
+            </span>
+        </div>
+        <div class="space-y-3 max-h-96 overflow-y-auto">
+            {% for student in medium_risk_students %}
+            <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition">
+                <div>
+                    <p class="text-sm font-medium text-gray-900">{{ student.get_full_name }}</p>
+                    <p class="text-xs text-gray-500">{{ student.student_id }}</p>
+                </div>
+                <a href="{% url 'students:student_detail' student.pk %}" class="text-yellow-600 hover:text-yellow-900 text-sm font-medium">
+                    Ver →
+                </a>
+            </div>
+            {% empty %}
+            <p class="text-sm text-gray-500 text-center py-4">No hay estudiantes en riesgo medio</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Estudiantes Sin Tutor Asignado -->
+<div class="bg-white rounded-lg shadow p-6 mb-8">
+    <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold text-gray-900">Estudiantes Sin Tutor Asignado</h2>
+        <span class="bg-orange-100 text-orange-800 text-xs font-semibold px-2.5 py-0.5 rounded">
+            {{ students_without_tutor|length }}
+        </span>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estudiante</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for student in students_without_tutor %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ student.get_full_name }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ student.student_id }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ student.email }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm space-x-2">
+                        <a href="{% url 'students:student_detail' student.pk %}" class="text-blue-600 hover:text-blue-900">Ver</a>
+                        <a href="{% url 'tutoring:assignment_create' %}" class="text-green-600 hover:text-green-900">Asignar Tutor</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500">Todos los estudiantes en riesgo tienen tutor asignado</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Asignaciones Activas -->
+<div class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Asignaciones de Tutoría Activas</h2>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estudiante</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tutor</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fecha Asignación</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for assignment in active_assignments %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {{ assignment.student.get_full_name }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ assignment.tutor.user.get_full_name }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ assignment.assigned_date|date:"d/m/Y" }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <a href="{% url 'students:student_detail' assignment.student.pk %}" class="text-blue-600 hover:text-blue-900">Ver Estudiante</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="px-6 py-4 text-center text-sm text-gray-500">No hay asignaciones activas</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Puntajes Recientes -->
+<div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Puntajes SAT Registrados Recientemente</h2>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Estudiante</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fecha Examen</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Puntaje Total</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nivel de Riesgo</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for score in recent_scores %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                        {{ score.student.get_full_name }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ score.exam_date|date:"d/m/Y" }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">
+                        {{ score.total_score }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <span class="px-2 py-1 text-xs rounded-full
+                            {% if score.risk_level == 'HIGH' %}bg-red-100 text-red-800
+                            {% elif score.risk_level == 'MEDIUM' %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-green-100 text-green-800{% endif %}">
+                            {{ score.get_risk_level_display }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <a href="{% url 'students:student_detail' score.student.pk %}" class="text-blue-600 hover:text-blue-900">Ver Detalle</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-500">No hay puntajes registrados</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Acciones Rápidas -->
+<div class="mt-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+    <a href="{% url 'students:student_list' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 text-center transition duration-150">
+        Ver Todos los Estudiantes
+    </a>
+    <a href="{% url 'tutoring:assignment_create' %}" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 text-center transition duration-150">
+        Asignar Tutoría
+    </a>
+    <a href="{% url 'reports:risk_report' %}" class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 text-center transition duration-150">
+        Generar Reporte
+    </a>
+    <a href="{% url 'core:analytics_dashboard' %}" class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 text-center transition duration-150">
+        📊 Analytics
+    </a>
+</div>
+{% endblock %}

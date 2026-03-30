@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Registrar Puntaje SAT - SAT Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Registrar Puntaje SAT</h1>
+    <p class="text-gray-600 mt-2">Estudiante: {{ student.get_full_name }} ({{ student.student_id }})</p>
+</div>
+
+<div class="bg-white rounded-lg shadow p-6 max-w-2xl">
+    <form method="post" x-data="{ 
+        reading: {{ form.reading_score.value|default:0 }}, 
+        writing: {{ form.writing_score.value|default:0 }}, 
+        math: {{ form.math_score.value|default:0 }},
+        get total() { return parseInt(this.reading) + parseInt(this.writing) + parseInt(this.math); },
+        get riskLevel() {
+            if (this.total < 1000) return { text: 'Alto', color: 'red' };
+            if (this.total <= 1200) return { text: 'Medio', color: 'yellow' };
+            return { text: 'Bajo', color: 'green' };
+        }
+    }" class="space-y-6">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <p class="text-sm text-blue-800 mb-2">
+                <strong>Nota:</strong> Cada sección debe tener un puntaje entre 200 y 800 puntos.
+            </p>
+        </div>
+
+        <div>
+            <label for="{{ form.reading_score.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Puntaje de Lectura <span class="text-red-500">*</span>
+            </label>
+            <input type="number" name="{{ form.reading_score.name }}" id="{{ form.reading_score.id_for_label }}"
+                x-model="reading" min="200" max="800" step="10"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                required>
+            {% if form.reading_score.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.reading_score.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for="{{ form.writing_score.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Puntaje de Escritura <span class="text-red-500">*</span>
+            </label>
+            <input type="number" name="{{ form.writing_score.name }}" id="{{ form.writing_score.id_for_label }}"
+                x-model="writing" min="200" max="800" step="10"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                required>
+            {% if form.writing_score.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.writing_score.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for="{{ form.math_score.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Puntaje de Matemáticas <span class="text-red-500">*</span>
+            </label>
+            <input type="number" name="{{ form.math_score.name }}" id="{{ form.math_score.id_for_label }}"
+                x-model="math" min="200" max="800" step="10"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                required>
+            {% if form.math_score.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.math_score.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <label for="{{ form.exam_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                Fecha del Examen <span class="text-red-500">*</span>
+            </label>
+            <input type="date" name="{{ form.exam_date.name }}" id="{{ form.exam_date.id_for_label }}"
+                value="{{ form.exam_date.value|date:'Y-m-d'|default:'' }}" max="{{ today|date:'Y-m-d' }}"
+                class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
+                required>
+            {% if form.exam_date.errors %}
+            <p class="mt-1 text-sm text-red-600">{{ form.exam_date.errors.0 }}</p>
+            {% endif %}
+        </div>
+
+        <!-- Live Calculation Display -->
+        <div class="bg-gray-50 rounded-lg p-6 border-2 border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Cálculo Automático</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm text-gray-600">Puntaje Total</p>
+                    <p class="text-3xl font-bold text-gray-900" x-text="total"></p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600">Nivel de Riesgo</p>
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-lg font-semibold" :class="{
+                              'bg-red-100 text-red-800': riskLevel.color === 'red',
+                              'bg-yellow-100 text-yellow-800': riskLevel.color === 'yellow',
+                              'bg-green-100 text-green-800': riskLevel.color === 'green'
+                          }" x-text="riskLevel.text">
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex space-x-4">
+            <button type="submit" class="flex-1 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700">
+                Registrar Puntaje
+            </button>
+            <a href="{% url 'students:student_detail' student.pk %}"
+                class="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 text-center">
+                Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector('form');
+
+        form.addEventListener('submit', function (e) {
+            let isValid = true;
+
+            // Limpiar errores previos de JS
+            document.querySelectorAll('.js-error').forEach(el => el.remove());
+
+            function showError(input, message) {
+                const errorP = document.createElement('p');
+                errorP.className = 'mt-1 text-sm text-red-600 js-error';
+                errorP.textContent = message;
+                input.parentElement.appendChild(errorP);
+                input.classList.add('border-red-500');
+                isValid = false;
+            }
+
+            // Validar puntajes entre 200 y 800
+            const scoreFields = [
+                { id: 'id_reading_score', label: 'Lectura' },
+                { id: 'id_writing_score', label: 'Escritura' },
+                { id: 'id_math_score', label: 'Matemáticas' }
+            ];
+
+            scoreFields.forEach(function (field) {
+                const input = document.getElementById(field.id);
+                if (input) {
+                    const val = parseInt(input.value);
+                    if (isNaN(val) || val < 200 || val > 800) {
+                        showError(input, 'El puntaje de ' + field.label + ' debe estar entre 200 y 800');
+                    }
+                }
+            });
+
+            // Validar que la fecha no sea futura
+            const dateInput = document.getElementById('id_exam_date');
+            if (dateInput && dateInput.value) {
+                const examDate = new Date(dateInput.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                if (examDate > today) {
+                    showError(dateInput, 'La fecha del examen no puede ser futura');
+                }
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+
+        // Limpiar error visual al escribir
+        document.querySelectorAll('input').forEach(function (input) {
+            input.addEventListener('input', function () {
+                this.classList.remove('border-red-500');
+                const errors = this.parentElement.querySelectorAll('.js-error');
+                errors.forEach(el => el.remove());
+            });
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Estudiante - SAT Tracker{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Mi Dashboard</h1>
+    <p class="text-gray-600 mt-2">Seguimiento de tu progreso académico SAT</p>
+</div>
+
+{% if not student %}
+<!-- Mensaje si no tiene perfil de estudiante -->
+<div class="bg-yellow-50 border-l-4 border-yellow-400 p-4">
+    <div class="flex">
+        <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+        </div>
+        <div class="ml-3">
+            <p class="text-sm text-yellow-700">
+                No tienes un perfil de estudiante configurado. Contacta al administrador para configurar tu perfil.
+            </p>
+        </div>
+    </div>
+</div>
+{% else %}
+
+<!-- Información del Estudiante -->
+<div class="bg-white rounded-lg shadow p-6 mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-xl font-semibold text-gray-900">{{ student.get_full_name }}</h2>
+            <p class="text-sm text-gray-500 mt-1">ID: {{ student.student_id }} | {{ student.email }}</p>
+        </div>
+        {% if latest_score %}
+        <div class="text-right">
+            <p class="text-sm text-gray-500">Último Puntaje SAT</p>
+            <p class="text-3xl font-bold text-blue-600">{{ latest_score.total_score }}</p>
+            <span class="inline-block mt-1 px-3 py-1 text-xs rounded-full
+                {% if latest_score.risk_level == 'HIGH' %}bg-red-100 text-red-800
+                {% elif latest_score.risk_level == 'MEDIUM' %}bg-yellow-100 text-yellow-800
+                {% else %}bg-green-100 text-green-800{% endif %}">
+                {{ latest_score.get_risk_level_display }}
+            </span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Tutor Asignado -->
+{% if active_assignment %}
+<div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-8">
+    <div class="flex items-center">
+        <div class="flex-shrink-0">
+            <svg class="h-6 w-6 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+        </div>
+        <div class="ml-3">
+            <p class="text-sm font-medium text-blue-800">Tutor Asignado</p>
+            <p class="text-sm text-blue-700 mt-1">
+                <span class="font-semibold">{{ active_assignment.tutor.user.get_full_name }}</span>
+                {% if active_assignment.tutor.specialization %}
+                - {{ active_assignment.tutor.specialization }}
+                {% endif %}
+            </p>
+            <p class="text-xs text-blue-600 mt-1">Asignado desde: {{ active_assignment.assigned_date|date:"d/m/Y" }}</p>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="bg-gray-50 border-l-4 border-gray-400 p-4 mb-8">
+    <div class="flex items-center">
+        <div class="flex-shrink-0">
+            <svg class="h-6 w-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+        </div>
+        <div class="ml-3">
+            <p class="text-sm text-gray-700">No tienes un tutor asignado actualmente</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Historial de Puntajes SAT -->
+<div class="bg-white rounded-lg shadow p-6 mb-8">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Mi Historial de Puntajes SAT</h2>
+    {% if sat_scores %}
+    <div class="space-y-4">
+        {% for score in sat_scores %}
+        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <p class="text-sm text-gray-500">Examen del {{ score.exam_date|date:"d/m/Y" }}</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ score.total_score }} puntos</p>
+                </div>
+                <span class="px-3 py-1 text-sm rounded-full
+                    {% if score.risk_level == 'HIGH' %}bg-red-100 text-red-800
+                    {% elif score.risk_level == 'MEDIUM' %}bg-yellow-100 text-yellow-800
+                    {% else %}bg-green-100 text-green-800{% endif %}">
+                    {{ score.get_risk_level_display }}
+                </span>
+            </div>
+            <div class="grid grid-cols-3 gap-4">
+                <div class="text-center p-3 bg-blue-50 rounded">
+                    <p class="text-xs text-gray-600 mb-1">Lectura</p>
+                    <p class="text-lg font-semibold text-blue-600">{{ score.reading_score }}</p>
+                </div>
+                <div class="text-center p-3 bg-green-50 rounded">
+                    <p class="text-xs text-gray-600 mb-1">Escritura</p>
+                    <p class="text-lg font-semibold text-green-600">{{ score.writing_score }}</p>
+                </div>
+                <div class="text-center p-3 bg-purple-50 rounded">
+                    <p class="text-xs text-gray-600 mb-1">Matemáticas</p>
+                    <p class="text-lg font-semibold text-purple-600">{{ score.math_score }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-8 text-gray-500">
+        <svg class="mx-auto h-12 w-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <p>No tienes puntajes SAT registrados aún</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Sesiones de Tutoría -->
+{% if tutoring_sessions %}
+<div class="bg-white rounded-lg shadow p-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Mis Sesiones de Tutoría</h2>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fecha</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tutor</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Duración</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tema</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for session in tutoring_sessions %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        {{ session.session_date|date:"d/m/Y" }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ session.assignment.tutor.user.get_full_name }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ session.duration_minutes }} minutos
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">
+                        {{ session.topic }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<!-- Mensaje Motivacional -->
+<div class="mt-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg shadow-lg p-6 text-white">
+    <div class="flex items-center">
+        <svg class="h-8 w-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+        <div>
+            <h3 class="text-lg font-semibold">¡Sigue adelante!</h3>
+            <p class="text-sm mt-1 text-blue-100">
+                {% if latest_score %}
+                    {% if latest_score.risk_level == 'HIGH' %}
+                        Tu tutor está aquí para ayudarte a mejorar. ¡Cada sesión cuenta!
+                    {% elif latest_score.risk_level == 'MEDIUM' %}
+                        Vas por buen camino. Con dedicación alcanzarás tus metas.
+                    {% else %}
+                        ¡Excelente trabajo! Mantén el ritmo y seguirás mejorando.
+                    {% endif %}
+                {% else %}
+                    Registra tu primer puntaje SAT para comenzar tu seguimiento.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}

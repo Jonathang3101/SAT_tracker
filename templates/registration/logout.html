@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Sesión Cerrada - SAT Tracker{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <!-- Icono de confirmación -->
+        <div class="text-center">
+            <div class="mx-auto h-16 w-16 flex items-center justify-center rounded-full bg-green-100">
+                <svg class="h-8 w-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+            </div>
+            
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                Sesión Cerrada
+            </h2>
+            
+            <p class="mt-2 text-center text-sm text-gray-600">
+                Has cerrado sesión exitosamente del SAT Tracker
+            </p>
+        </div>
+
+        <!-- Opciones de navegación -->
+        <div class="mt-8 space-y-4">
+            <a 
+                href="{% url 'users:login' %}" 
+                class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
+            >
+                <span class="absolute left-0 inset-y-0 flex items-center pl-3">
+                    <svg class="h-5 w-5 text-blue-500 group-hover:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                    </svg>
+                </span>
+                Iniciar Sesión Nuevamente
+            </a>
+            
+            <a 
+                href="{% url 'admin:index' %}" 
+                class="group relative w-full flex justify-center py-3 px-4 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
+            >
+                Panel de Administración
+            </a>
+        </div>
+
+        <!-- Información adicional -->
+        <div class="mt-6 text-center">
+            <p class="text-xs text-gray-500">
+                Por seguridad, asegúrate de cerrar completamente tu navegador si estás en una computadora compartida.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

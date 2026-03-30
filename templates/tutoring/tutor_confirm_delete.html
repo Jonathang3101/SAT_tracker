@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Tutor - SAT Tracker{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-lg shadow-lg p-6">
+        <!-- Icono de advertencia -->
+        <div class="flex items-center justify-center mb-6">
+            <div class="bg-red-100 rounded-full p-3">
+                <svg class="h-12 w-12 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- Título -->
+        <h1 class="text-2xl font-bold text-gray-900 text-center mb-4">
+            ¿Eliminar Tutor?
+        </h1>
+
+        <!-- Información del tutor -->
+        <div class="bg-gray-50 rounded-lg p-4 mb-6">
+            <dl class="space-y-2">
+                <div class="flex justify-between">
+                    <dt class="text-sm font-medium text-gray-500">Nombre:</dt>
+                    <dd class="text-sm text-gray-900">{{ object.user.get_full_name }}</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-sm font-medium text-gray-500">Email:</dt>
+                    <dd class="text-sm text-gray-900">{{ object.user.email }}</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-sm font-medium text-gray-500">Especialidad:</dt>
+                    <dd class="text-sm text-gray-900">{{ object.specialization|default:"No especificada" }}</dd>
+                </div>
+                <div class="flex justify-between">
+                    <dt class="text-sm font-medium text-gray-500">Asignaciones Activas:</dt>
+                    <dd class="text-sm text-gray-900">
+                        <span class="{% if active_assignments > 0 %}text-red-600 font-semibold{% else %}text-green-600{% endif %}">
+                            {{ active_assignments }}
+                        </span>
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        <!-- Advertencia si tiene asignaciones activas -->
+        {% if active_assignments > 0 %}
+        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-yellow-700">
+                        <strong>Atención:</strong> Este tutor tiene {{ active_assignments }} asignación(es) activa(s). 
+                        El tutor será marcado como inactivo en lugar de eliminarse para preservar el historial.
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-6">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <p class="text-sm text-red-700">
+                        Esta acción eliminará permanentemente el tutor del sistema. Esta acción no se puede deshacer.
+                    </p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Formulario de confirmación -->
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            <div class="flex space-x-4">
+                <button 
+                    type="submit" 
+                    class="flex-1 {% if active_assignments > 0 %}bg-orange-600 hover:bg-orange-700 focus:ring-orange-500{% else %}bg-red-600 hover:bg-red-700 focus:ring-red-500{% endif %} text-white px-4 py-2 rounded-md focus:outline-none focus:ring-2 transition duration-150"
+                >
+                    {% if active_assignments > 0 %}
+                        Sí, Desactivar Tutor
+                    {% else %}
+                        Sí, Eliminar Tutor
+                    {% endif %}
+                </button>
+                <a 
+                    href="{% url 'tutoring:tutor_list' %}" 
+                    class="flex-1 bg-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-400 text-center transition duration-150"
+                >
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
